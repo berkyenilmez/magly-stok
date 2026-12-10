@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAGLY STOK rehberi</title>
+<meta name="claude:search" content="MAGLY STOK stok takip programının tanıtım ve kullanım rehberi. Malzemenin depolar ve fasoncular arasındaki yolunu metro hattı gibi çizer; sıfırdan başlama adımlarını, fason takibinin ilk giren ilk çıkar mantığını, ekranları, çok bilgisayarlı kullanımı ve kayıt Excel'ini anlatır. Fabrika stok yazılımı kullanım kılavuzu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal guide for shop-floor staff and the admin, plain and exact
+   IDEA a metro map of the factory: depots are stations, operations are the lines between them
+   PICTURE the material flow from mal girişi to sevkiyat as one thick line with coloured legs
+   COLOUR white / near-black night, ink black, lines red, blue, amber, green
+   TYPE Figtree 800 for titles, Figtree 400/600 for text
+   LAYOUT title and short intro across the top, line full width beneath; on a phone the line turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5a6270,#9aa3b2);--rule:light-dark(#e3e6eb,#262b35);--panel:light-dark(#f5f6f8,#161a22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;max-width:62ch}
+.mute{color:var(--mute)}
+small,.small{font-size:13px}
+b{font-weight:800}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--rule)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--ink);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{border-top:4px solid var(--c);padding-top:8px}
+.fact b{display:block;font-size:22px;line-height:1.1}
+.fact span{font-size:14px;color:var(--mute)}
+/* metro line */
+.line{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
+.st{position:relative;padding-top:64px;text-align:center}
+.st::before{content:"";position:absolute;top:44px;left:50%;width:100%;height:10px;background:var(--c);border-radius:5px}
+.st:last-child::before{display:none}
+.st i{position:absolute;top:36px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--bg);border:5px solid var(--ink);z-index:1}
+.st.end i{border-radius:4px}
+.st strong{display:block;font-size:clamp(17px,1.8vw,22px);font-weight:800;line-height:1.1}
+.st span{display:block;font-size:13px;color:var(--mute);line-height:1.25;padding:2px 4px 0}
+.op{position:absolute;top:0;left:100%;transform:translateX(-50%);width:100%;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink);display:flex;align-items:flex-end;justify-content:center;height:34px}
+.st:last-child .op{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend span::before{content:"";width:22px;height:8px;border-radius:4px;background:var(--c)}
+@media(max-width:980px){
+.line{grid-template-columns:minmax(0,1fr);margin-top:20px}
+.st{padding:0 0 0 52px;text-align:left;min-height:84px}
+.st::before{top:13px;left:15px;width:10px;height:100%}
+.st i{top:0;left:7px;margin:0}
+.st strong{display:inline;font-size:19px}
+.st span{display:inline;padding:0 0 0 8px;font-size:14px}
+.op{position:static;transform:none;width:auto;height:auto;display:block;margin-top:8px;font-size:14px;color:var(--mute);justify-content:flex-start}
+.op::before{content:"↓ "}
+}
+/* sections */
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 22px 56px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--c,var(--ink));color:#fff;font-weight:800;display:grid;place-items:center;font-size:18px}
+.steps li::after{content:"";position:absolute;left:17px;top:40px;bottom:2px;width:4px;background:var(--rule)}
+.steps li:last-child::after{display:none}
+.steps p{margin:0 0 6px}
+.resets{display:grid;gap:12px}
+.reset{background:var(--bg);border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:8px;padding:14px 16px}
+.reset h3{margin-bottom:4px}
+.reset p{margin:0;font-size:15px}
+.note{border:1px solid var(--rule);border-radius:8px;padding:12px 16px;font-size:15px;background:var(--bg)}
+/* fifo */
+.fifo{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.bar{display:flex;height:56px;border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.seg{position:relative;display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;border-right:2px solid var(--bg)}
+.seg em{position:absolute;inset:0;width:var(--d);background:repeating-linear-gradient(135deg,rgba(0,0,0,.38) 0 6px,rgba(0,0,0,.18) 6px 12px)}
+.seg b{position:relative}
+.recv{position:relative;height:30px;margin-bottom:12px}
+.recv div{position:absolute;left:0;top:0;height:100%;border:2px solid var(--ink);border-top:0;border-radius:0 0 6px 6px;font-size:13px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:light-dark(#006b3c,#5fd39a)}
+.part{background:color-mix(in srgb,var(--amber) 25%,transparent);color:light-dark(#8a5a00,#ffd36b)}
+.open{background:color-mix(in srgb,var(--blue) 15%,transparent);color:light-dark(#0a47c4,#8ab4ff)}
+.late{color:var(--red);font-weight:800}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border-top:4px solid var(--c,var(--ink));padding-top:10px}
+.card p{font-size:15px}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:760px){.head,.two,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;flex:none}.seg{font-size:12px;padding:0 6px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap head">
+    <div>
+      <h1>MAGLY STOK: malzemenin fabrikadaki yolu, tek ekranda</h1>
+      <p class="lead">Her parça giriş kapısından sevkiyata kadar bir hat üzerinde ilerler. Program her durakta ne olduğunu, hangi fasoncuda ne kadar mal beklediğini ve kimin hangi kaydı girdiğini anında gösterir.</p>
+    </div>
+    <div class="facts">
+      <div class="fact" style="--c:var(--amber)"><b>7 depo</b><span>ve her fasoncu ayrı bir konum</span></div>
+      <div class="fact" style="--c:var(--blue)"><b>Tek sunucu</b><span>bütün bilgisayar, telefon ve tabletler bağlanır</span></div>
+      <div class="fact" style="--c:var(--red)"><b>Canlı Excel</b><span>her kayıttan birkaç saniye sonra yenilenir</span></div>
+      <div class="fact" style="--c:var(--green)"><b>Günlük yedek</b><span>son 30 gün saklanır</span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <ol class="line" id="line" aria-label="Malzeme akışı"></ol>
+    <div class="legend">
+      <span style="--c:var(--amber)">Hammadde</span>
+      <span style="--c:var(--red)">Enjeksiyon</span>
+      <span style="--c:var(--blue)">Fason</span>
+      <span style="--c:var(--green)">Montaj, paketleme, sevkiyat</span>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Bölümler">
+  <a href="#baslangic">Sıfırdan başlama</a>
+  <a href="#fason">Fason takibi</a>
+  <a href="#ekranlar">Ekranlar</a>
+  <a href="#depolar">Depolar</a>
+  <a href="#cok-bilgisayar">Bütün bilgisayarlarda</a>
+  <a href="#excel">Kayıt Excel'i</a>
+  <a href="#kurallar">Kurallar</a>
+  <a href="#tanim">Tanım Excel'i</a>
+</nav>
+
+<section class="band alt" id="baslangic">
+  <div class="wrap two">
+    <div>
+      <h2>Yeni başlangıç dört adımda yapılır</h2>
+      <p>Deneme kayıtlarını temizleyip gerçek rakamlarla başlamak için bu sırayı izleyin. Sıfırlama düğmeleri <b>Ayarlar → yönetici girişi → Sıfırlama / yeni başlangıç</b> kartındadır.</p>
+      <ol class="steps">
+        <li style="--c:var(--red)"><h3>Tam sıfırlama</h3><p>Bütün hareket kayıtları silinir. Kalemler, ürün ağacı, firmalar, makineler ve kullanıcılar kalır.</p></li>
+        <li style="--c:var(--amber)"><h3>Depo stoklarını girin</h3><p><b>Sayım</b> ekranında depoyu seçin, sayılan miktarları yazın ya da Excel şablonunu doldurup yükleyin. Yedi depo için tekrarlayın.</p></li>
+        <li style="--c:var(--blue)"><h3>Fasonculardakini girin</h3><p><b>Fason Durumu → Açılış bakiyesi gir</b>. Fasoncu fasoncu elle ya da tek bir Excel ile toplu girilir. Gönderim tarihi ve form no biliniyorsa yazılır. Açılış bakiyesi depodan bir şey düşmez.</p></li>
+        <li style="--c:var(--green)"><h3>Günlük akışa geçin</h3><p>Her gönderim <b>Fasona Gönder</b>, her dönüş <b>Fasondan Teslim Al</b> ile girilir.</p></li>
+      </ol>
+    </div>
+    <div class="resets">
+      <div class="reset" style="--c:var(--blue)"><h3>Fasonda bekleyenleri sıfırla</h3><p>Bütün fasoncular 0 olur, fason takibi baştan başlar. Geçmiş kayıtlar silinmez.</p></div>
+      <div class="reset" style="--c:var(--amber)"><h3>Depo stoklarını sıfırla</h3><p>Bütün depolar 0 olur. Geçmiş kayıtlar silinmez.</p></div>
+      <div class="reset" style="--c:var(--red)"><h3>Tam sıfırlama</h3><p>Bütün hareketler silinir, tanımlar kalır. Belge numaraları kaldığı yerden devam eder, eski kâğıt formlarla karışmaz.</p></div>
+      <div class="note">Her düğme önce <code>veriler\yedek</code> klasörüne yedek alır ve o anki kayıtları Excel arşivine yazar. Onay için kutuya <b>SIFIRLA</b> yazılır. Yedek alınamazsa sıfırlama yapılmaz.</div>
+      <div class="note"><b>Toplu Excel ile açılış:</b> şablonda her satır fasoncu, kod ya da ürün adı, adet, gönderim tarihi (isteğe bağlı), form no ve nottur. Yükleyince önce firma firma özet gösterilir. Tek bir satır hatalıysa hiçbir şey kaydedilmez ve hatalı satırlar listelenir.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fason">
+  <div class="wrap two">
+    <div>
+      <h2>Fasondan gelen mal, o firmadaki en eski partiden düşülür</h2>
+      <p>Her fasoncu için bir sıra tutulur: ilk giden, ilk kapanır. Böylece hangi formun açık kaldığı ve kaç gündür beklediği her an görünür.</p>
+      <ul>
+        <li>Tarihi bilinmeyen açılış bakiyesi en eski sayılır, gelenler önce ondan düşer.</li>
+        <li>Fasoncunun kırdığı ya da kaybettiği ve artık gelmeyecek adet, teslim alırken <b>Fire / eksik</b> sütununa yazılır.</li>
+        <li>Fasoncu sayfasında her ürün için giden (açılış dahil), gelen, fire ve kalan görünür. Açık formlar gönderim tarihi ve gün sayısıyla listelenir; 30 günü geçen kırmızıdır.</li>
+        <li>Firmada sayım yapıldıysa fasoncu sayfasındaki <b>Firmada sayım / düzeltme</b> ile gerçek rakam girilir.</li>
+        <li>Fasonda bekleyenler sıfırlanırsa o firmanın sayacı sıfırlama anından yeniden başlar.</li>
+      </ul>
+    </div>
+    <div class="fifo" aria-label="Örnek fason sırası">
+      <h3>Bir fasoncu, üç parti, bir teslim</h3>
+      <p class="small mute">Örnek rakamlar, 10 Aralık itibarıyla.</p>
+      <div class="bar" id="bar"></div>
+      <div class="recv" id="recv"></div>
+      <div class="scroll">
+        <table class="stack" id="fifoT">
+          <thead><tr><th>Parti</th><th class="n">Giden</th><th class="n">Düşülen</th><th class="n">Kalan</th><th class="n">Gün</th><th>Durum</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="ekranlar">
+  <div class="wrap">
+    <h2>Her işlemin kendi ekranı var</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Ekran</th><th>Ne yapar</th></tr></thead>
+        <tbody id="screens"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="depolar">
+  <div class="wrap two">
+    <div>
+      <h2>Yedi depo, her biri hattın bir durağı</h2>
+      <p>Fasoncular da birer konum gibi izlenir: hangi fasoncuda ne kadar parça olduğu her an görünür.</p>
+      <p class="mute">Granül seçilince mal girişi kendiliğinden Karantina'ya düşer; kalite onayından sonra Transfer ile Hammadde Depo'ya geçer.</p>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Kod</th><th>Depo</th><th>Ne durur</th></tr></thead>
+        <tbody id="depots"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="cok-bilgisayar">
+  <div class="wrap">
+    <h2>Program bir bilgisayarda çalışır, herkes ona bağlanır</h2>
+    <p>Diğer bilgisayarlara programı kopyalamayın: her kopya ayrı veritabanı açar, kayıtlar dağılır.</p>
+    <div class="grid3">
+      <div class="card" style="--c:var(--blue)"><h3>Sunucu bilgisayar</h3><p>Sürekli açık, kabloyla ağa bağlı bir masaüstü seçin. <code>magly-stok</code> klasörünü <code>veriler</code> klasörüyle birlikte kopyalayın. Python 3 yüklü olmalı.</p></div>
+      <div class="card" style="--c:var(--amber)"><h3>Bir kez kurulum</h3><p><code>SUNUCU_KUR.bat</code> → sağ tık → Yönetici olarak çalıştır. 8780 portunu açar, program oturum açılınca kendiliğinden başlar, uyku kapanır. Sonda bilgisayarın adresini yazar. Bilgi işlemden sabit IP isteyin.</p></div>
+      <div class="card" style="--c:var(--green)"><h3>Diğer cihazlar</h3><p>Chrome ya da Edge'de sunucu adresini açın. Bilgisayarda ana sayfadaki kısayol düğmesiyle masaüstüne kısayol alın; telefonda "Ana ekrana ekle". Herkes ilk açılışta kendi adını seçer.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="excel">
+  <div class="wrap two">
+    <div>
+      <h2>Kayıt Excel'i her kayıtta kendini yeniler</h2>
+      <p><code>MAGLY_STOK_KAYITLAR.xlsx</code>, <code>BASLAT.bat</code> ile aynı klasördedir. Açıkken güncellenemez; kapatınca kendisi güncellenir ve kayıt kaybolmaz. İçine elle yazmayın, bir sonraki kayıtta baştan yazılır.</p>
+      <p>Her günün son hâli <code>veriler/excel_arsiv</code> içinde 120 gün saklanır. Diğer bilgisayarlardan ve telefondan ana sayfadaki <b>Tüm kayıtları Excel olarak indir</b> ile alınır.</p>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Sayfa</th><th>İçinde</th></tr></thead>
+        <tbody>
+          <tr><td><b>Üretim</b></td><td>Enjeksiyon, ultrasonik ve paketleme: makine, vardiya, operatör, sağlam ve fire, kaydı giren ve saat</td></tr>
+          <tr><td><b>Fason Hareketleri</b></td><td>Fasona giden ve fasondan gelen her şey</td></tr>
+          <tr><td><b>Tüm Hareketler</b></td><td>Her kayıt; iptal edilenlerde Durum sütununda İPTAL yazar</td></tr>
+          <tr><td><b>Stok, Fasonda Bekleyen, Açık Formlar</b></td><td>O anki durum</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="kurallar">
+  <div class="wrap">
+    <h2>Silme yok, iptal var</h2>
+    <div class="grid3">
+      <div class="card" style="--c:var(--ink)"><h3>Kim girdi</h3><p>Her cihaz ilk açılışta kullanıcıyı sorar. Her kayıtta ad ve saat saklanır.</p></div>
+      <div class="card" style="--c:var(--red)"><h3>İptal</h3><p>Yanlış kayıt üstü çizili kalır, stoğa etkisi geri alınır. Kendi bugünkü kaydını herkes iptal eder; başkasınınki ya da eski gününki için yönetici şifresi gerekir.</p></div>
+      <div class="card" style="--c:var(--amber)"><h3>Eksi stok</h3><p>Program engellemez, kaydetmeden önce uyarır. Stok Durumu'nda "Yalnız eksi stoklar" ile bulunur ve sayımla düzeltilir.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tanim">
+  <div class="wrap two">
+    <div>
+      <h2>Kod listesi ve ürün ağacı Tanım Excel'i ile güncellenir</h2>
+      <p>Masaüstündeki büyük Excel'ler yalnızca ilk açılışta okunur. Sonrasında tanımlar programın kendi taslak dosyasıyla yönetilir.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>İndir</h3><p>Ayarlar → yönetici girişi → <b>Tanım Excel'ini indir</b>. Sayfalar: Açıklama, Kalemler, Ürün Ağacı, Makineler, Firmalar.</p></li>
+      <li><h3>Düzelt</h3><p>Grup, birim, depo ve Aktif sütunlarında açılır liste vardır. Kullanılmayacak kayda Aktif = <b>H</b> yazın; satır silmek programdan silmez.</p></li>
+      <li><h3>Yükle</h3><p><b>Düzenlenmiş Excel'i yükle</b>. Önce yedek alınır; tek hata varsa hiçbir şey değişmez. Stok miktarları bu dosyada yoktur, Sayım ekranından girilir.</p></li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap small mute">MAGLY STOK kullanım rehberinden (KULLANIM.md) hazırlandı. Program Python 3 ile çalışır; ek kurulum gerekmez. Veriler <code>veriler/magly_stok.db</code> dosyasındadır.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('tr-TR');
+const A='var(--amber)',R='var(--red)',B='var(--blue)',G='var(--green)';
+const line=[
+  ['Giriş','Mal girişi',A,'Transfer: kalite onayı'],
+  ['KRN','Karantina',A,'Transfer'],
+  ['HMD','Hammadde',R,'Enjeksiyon'],
+  ['ENJ','Enjeksiyon depo',R,'Transfer'],
+  ['FSN','Fason depo',B,'Fasona gönder'],
+  ['Fasoncu','her firma ayrı',B,'Fasondan teslim al'],
+  ['MNT','Montaj depo',G,'Ultrasonik'],
+  ['SPP','Sonik / paketleme',G,'Paketleme'],
+  ['MMD','Mamul depo',G,'Mal çıkışı'],
+  ['Sevk','müşteri',G,'']
+];
+document.getElementById('line').innerHTML=line.map(([c,n,col,op],i)=>`<li class="st${i===0||i===line.length-1?' end':''}" style="--c:${col}"><i></i>${op?`<div class="op">${esc(op)}</div>`:''}<strong>${esc(c)}</strong><span>${esc(n)}</span></li>`).join('');
+
+const lots=[
+  {n:'Açılış, tarihsiz',q:200,days:null,c:'#6b7280'},
+  {n:'Form 1 Kasım',q:300,days:39,c:B},
+  {n:'Form 20 Kasım',q:250,days:20,c:'#4f8bff'}
+];
+const recv=350,total=lots.reduce((a,l)=>a+l.q,0);
+let left=recv;
+const rows=lots.map(l=>{const d=Math.min(l.q,left);left-=d;return {...l,d,k:l.q-d}});
+document.getElementById('bar').innerHTML=rows.map(l=>`<div class="seg" style="width:${l.q/total*100}%;background:${l.c};--d:${l.d/l.q*100}%"><em></em><b>${fmt(l.q)}</b></div>`).join('');
+document.getElementById('recv').innerHTML=`<div style="width:${recv/total*100}%">Teslim alınan ${fmt(recv)}</div>`;
+document.querySelector('#fifoT tbody').innerHTML=rows.map(l=>{
+  const st=l.k===0?'<span class="tag ok">KAPANDI</span>':l.d>0?'<span class="tag part">KISMİ</span>':'<span class="tag open">AÇIK</span>';
+  const g=l.days==null?'bilinmiyor':`<span class="${l.days>30&&l.k>0?'late':''}">${l.days}</span>`;
+  return `<tr><td><b>${esc(l.n)}</b></td><td class="n">${fmt(l.q)}</td><td class="n">${fmt(l.d)}</td><td class="n">${fmt(l.k)}</td><td class="n">${g}</td><td>${st}</td></tr>`}).join('');
+
+const screens=[
+  ['Mal Girişi','Satınalma, iade ya da diğer giriş. Granül seçilince depo kendiliğinden Karantina olur.'],
+  ['Mal Çıkışı','Satış/sevkiyat, fire/hurda, numune. Depoda kalacak miktarı gösterir.'],
+  ['Depo Transferi','Depolar arası taşıma. Sık geçişler tek tuşla seçilir (ör. Karantina → Hammadde).'],
+  ['Enjeksiyon','Makine, vardiya, parça, sağlam ve fire. Aynı kalıptan çıkan gövde de stoğa girer; hammadde ürün ağacından hesaplanıp düşülür.'],
+  ['Fasona Gönder','Fasoncu, ürün ve takım adedi. Kapak, gövde ve mıknatıs otomatik düşer; form yazdırılabilir.'],
+  ['Fasondan Teslim Al','Firmada bekleyenler listelenir. Gelen adet ya da "Tamamı"; kırılan veya kaybolan "Fire / eksik"e.'],
+  ['Fason Açılış Bakiyesi','Fasonculardaki açılış malı: tek tek ya da toplu Excel ile, tarihli ya da tarihsiz.'],
+  ['Ultrasonik','Mıknatıslı parça MNT\'den düşer, ultrasonikli parça SPP\'ye girer.'],
+  ['Paketleme','Mamul, poşetli set ya da montajlı teker. Ürün ağacındaki malzemeler listelenir, gerekirse satırda değiştirilir.'],
+  ['Stok Durumu','Her kalem hangi depoda ne kadar. Arama, süzgeç, eksi stoklar, Excel. Kaleme tıklayınca tüm hareket geçmişi.'],
+  ['Fason Durumu','Hangi fasoncuda ne kadar ürün var, en eski açık gönderi kaç gündür bekliyor, açık formlar, ürün bazında "kimlerde".'],
+  ['Hareketler','Tüm kayıtlar; tarih, işlem, kullanıcı ve serbest arama. Yazdırma, iptal, Excel.'],
+  ['Sayım','Depo ya da fasoncu sayımı. Fark otomatik düzeltme hareketi olarak yazılır.'],
+  ['Ayarlar','Kullanıcı, firma, makine ve depo tanımları, Tanım Excel\'i, şifre ve sıfırlama.']
+];
+document.getElementById('screens').innerHTML=screens.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
+
+const depots=[
+  ['KRN','Hammadde Karantina','Yeni gelen granül (kalite onayı bekleyen)'],
+  ['HMD','Hammadde Depo','Onaylı hammadde, mıknatıs, ambalaj'],
+  ['ENJ','Enjeksiyon Depo','Enjeksiyondan çıkan kapak, gövde, lego, boru'],
+  ['FSN','Fason Depo','Fasona gidecek parçalar'],
+  ['MNT','Montaj Depo','Fasondan dönen, ultrasoniğe girmemiş mıknatıslı parça'],
+  ['SPP','Sonik / Paketleme Proses','Ultrasonikli parça, poşetli setler'],
+  ['MMD','Mamul Depo','Kutulanmış mamul']
+];
+document.getElementById('depots').innerHTML=depots.map(([a,b,c])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

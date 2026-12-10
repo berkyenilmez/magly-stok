@@ -1,0 +1,34 @@
+# --- Gercek sirket verisi: ASLA yuklenmez ---
+# Veritabani, gunluk yedekler ve Excel arsivi
+veriler/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.bak
+
+# Program ciktisi ve tanim Excel'leri (kayitlar, kod listesi, urun agaci, firmalar)
+MAGLY_STOK_KAYITLAR.xlsx
+MAGLY_TANIMLAR*.xlsx
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+~$*
+
+# --- Sifre ve gizli ayarlar ---
+.env
+.env.*
+*.pem
+*.key
+secrets*
+credentials*
+
+# --- Python / Windows ---
+__pycache__/
+*.pyc
+*.log
+Thumbs.db
+desktop.ini
