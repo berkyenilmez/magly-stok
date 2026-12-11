@@ -1,0 +1,1 @@
+# Ek paket yok, yalnız standart kütüphane. Bu dosya Railway'in (Railpack) depoyu Python diye tanıması için var.
